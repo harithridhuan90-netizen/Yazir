@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agrotech Derivative Lab | Malaysia Oil Palm Study</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f0f4f0; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .math-font { font-family: 'Times New Roman', Times, serif; font-style: italic; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-5xl mx-auto">
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-emerald-800 mb-2">Agrotech Analytics: Derivative Applications</h1>
+            <p class="text-emerald-600 font-medium">SFA: Agrotech Focus | Malaysia Bioscience Scenario</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Panel: Theory and Formulas -->
+            <div class="lg:col-span-1 space-y-6">
+                <section class="glass-card p-6 rounded-2xl shadow-sm border-l-4 border-emerald-500">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-3">The Bioscience Problem</h2>
+                    <p class="text-gray-600 text-sm leading-relaxed mb-4">
+                        In Malaysian oil palm plantations (ref: MPOB - Malaysian Palm Oil Board), monitoring the <strong>Fresh Fruit Bunch (FFB)</strong> accumulation is vital. We model the weight of a bunch over a 20-week maturation cycle.
+                    </p>
+                    <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
+                        <p class="text-xs uppercase tracking-wider text-emerald-700 font-bold mb-2">Mathematical Model</p>
+                        <div class="space-y-3">
+                            <div>
+                                <span class="text-sm block text-emerald-900">Function (Biomass):</span>
+                                <code class="math-font text-lg font-bold">f(x) = 0.005x³ - 0.1x² + 1.2x + 0.5</code>
+                            </div>
+                            <div>
+                                <span class="text-sm block text-emerald-900">Derivative (Growth Rate):</span>
+                                <code class="math-font text-lg font-bold text-blue-600">f'(x) = 0.015x² - 0.2x + 1.2</code>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="mt-4 text-xs text-gray-500 italic">
+                        *x = Time in weeks; f(x) = Weight in kg.
+                    </p>
+                </section>
+
+                <section class="glass-card p-6 rounded-2xl shadow-sm">
+                    <h3 class="font-semibold text-gray-800 mb-2">Why f'(x) Matters?</h3>
+                    <ul class="text-sm text-gray-600 space-y-2">
+                        <li class="flex items-start gap-2">
+                            <span class="text-emerald-500">✔</span> 
+                            <span>Determines <strong>peak metabolic activity</strong> for nutrient application.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-emerald-500">✔</span> 
+                            <span>Identifies the <strong>inflection point</strong> where growth starts to slow down.</span>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+
+            <!-- Right Panel: Interactive Chart -->
+            <div class="lg:col-span-2 space-y-6">
+                <div class="glass-card p-6 rounded-2xl shadow-lg relative">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-gray-800">FFB Weight Accumulation</h2>
+                        <span class="text-xs bg-gray-100 px-3 py-1 rounded-full text-gray-500 font-mono">Chart.js Active</span>
+                    </div>
+                    
+                    <div class="h-[400px] w-full">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+
+                    <div id="resultBox" class="mt-6 p-4 rounded-xl bg-blue-50 border border-blue-100 hidden animate-pulse">
+                        <div class="flex items-center gap-4">
+                            <div class="bg-blue-600 text-white p-3 rounded-lg font-bold text-xl" id="calcValue">
+                                0.00
+                            </div>
+                            <div>
+                                <p class="text-blue-800 font-bold text-sm uppercase">Calculated Growth Rate at Week <span id="calcWeek">0</span></p>
+                                <p id="laymanExplanation" class="text-blue-600 text-sm italic"></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="clickHint" class="text-center mt-4 text-gray-400 text-sm italic">
+                        Click any point on the curve to calculate the derivative
+                    </div>
+                </div>
+
+                <!-- Data Reference Footer -->
+                <div class="flex flex-wrap gap-4 text-xs text-gray-400">
+                    <span>Data References:</span>
+                    <a href="#" class="hover:text-emerald-600">MARDI Technical Reports</a>
+                    <a href="#" class="hover:text-emerald-600">MPOB Journal of Oil Palm Research</a>
+                    <a href="#" class="hover:text-emerald-600">SFA Agrotech Experimental Data (2024)</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mathematical Functions
+        // f(x) = 0.005x³ - 0.1x² + 1.2x + 0.5 (kg)
+        const f = (x) => 0.005 * Math.pow(x, 3) - 0.1 * Math.pow(x, 2) + 1.2 * x + 0.5;
+        
+        // f'(x) = 0.015x² - 0.2x + 1.2 (kg/week)
+        const df = (x) => 0.015 * Math.pow(x, 2) - 0.2 * x + 1.2;
+
+        const weeks = Array.from({length: 21}, (_, i) => i);
+        const dataPoints = weeks.map(w => f(w));
+
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        const growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: weeks,
+                datasets: [{
+                    label: 'Bunch Weight (kg)',
+                    data: dataPoints,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 6,
+                    pointHoverRadius: 10,
+                    pointBackgroundColor: '#10b981',
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (context) => `Weight: ${context.parsed.y.toFixed(2)} kg`
+                        }
+                    }
+                },
+                scales: {
+                    x: { 
+                        title: { display: true, text: 'Time (Weeks since anthesis)', color: '#065f46' },
+                        grid: { display: false }
+                    },
+                    y: { 
+                        title: { display: true, text: 'Fresh Fruit Bunch Weight (kg)', color: '#065f46' },
+                        min: 0,
+                        max: 10
+                    }
+                },
+                onClick: (e, elements) => {
+                    if (elements.length > 0) {
+                        const index = elements[0].index;
+                        updateDerivativeUI(index);
+                    }
+                }
+            }
+        });
+
+        function updateDerivativeUI(week) {
+            const rate = df(week);
+            const resultBox = document.getElementById('resultBox');
+            const clickHint = document.getElementById('clickHint');
+            const calcValue = document.getElementById('calcValue');
+            const calcWeek = document.getElementById('calcWeek');
+            const explanation = document.getElementById('laymanExplanation');
+
+            resultBox.classList.remove('hidden');
+            resultBox.classList.remove('animate-pulse');
+            void resultBox.offsetWidth; // Trigger reflow for animation
+            resultBox.classList.add('animate-pulse');
+            
+            clickHint.classList.add('hidden');
+
+            calcValue.innerText = rate.toFixed(3);
+            calcWeek.innerText = week;
+
+            let layman = "";
+            if (rate > 0.8) {
+                layman = "The plant is in its peak 'Exponential Growth' phase. It needs maximum irrigation and nitrogen at this moment.";
+            } else if (rate > 0.4) {
+                layman = "Steady biomass accumulation. The photosynthesis-to-respiration ratio is highly efficient.";
+            } else if (rate < 0.4 && week > 15) {
+                layman = "Growth is plateauing. The bunch is redirecting energy from size growth to oil synthesis (ripening).";
+            } else {
+                layman = "Initial establishment phase. Root development is likely prioritized over bunch weight.";
+            }
+
+            explanation.innerHTML = `<strong>Interpretation:</strong> ${layman} (Growing at ${rate.toFixed(3)} kg per week).`;
+        }
+    </script>
+</body>
+</html>
